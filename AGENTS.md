@@ -1,67 +1,8 @@
-# AGENTS.md — Codex向けの開発方針
+# windows-app-template
 
-このリポジトリは、再利用可能なWindowsデスクトップアプリのひな形です。Web開発の作りやすさを保ち、製品版でlocalhostサーバーを必要としないデスクトップアプリとして配布します。
+Tauri 2 + React / TypeScript / Vite + shadcn/ui（Tailwind）+ pnpm による Windows デスクトップアプリひな形。
 
-## 構成
-
-- デスクトップ部分はTauri 2、画面はReact / TypeScript / Viteを使用する。
-- UIはshadcn/uiの設計方針とTailwind CSSに従い、部品を`src/components/ui`に置く。
-- パッケージ管理はpnpmを使用する。
-- ネイティブ連携、ライフサイクル、トレイ、権限を要する処理はRustに置く。
-- 構造化データはSQLite、簡単な設定はTauri Storeに保存する。
-- ユーザーが明示的に依頼しない限り、Electron、Next.js、Express / Fastify、製品版のlocalhost依存を導入しない。
-
-## デスクトップの動作
-
-- `pnpm desktop`で開発モードを起動する。
-- `pnpm build`でTauriを使ったWindowsインストーラーを生成する。
-- 閉じるボタンは既定でトレイに格納する。トレイの「終了」で終了する。
-- キーボードとマウス、Windowsの一般的なDPI設定で操作できるようにする。
-- Windowsで使いやすいウィンドウサイズを優先する。依頼がない限りモバイル向けの構成にしない。
-
-## 安全性
-
-- Tauriの権限は必要なものだけを明示的に追加する。
-- シェル実行は既定で有効にしない。外部URLはOpenerを使用する。
-- コマンド実行が必要ならShellプラグインを追加し、狭い許可リストを設定する。任意のシェル文字列を許可しない。
-- クリップボード読み取りは既定で無効。テキスト書き込みは初期画面の動作確認で使用する。
-- 秘密情報をフロントエンド、Vite環境変数、localStorage、コミット対象の設定に置かない。
-- JavaScript / Rust間を渡るパス、URL、コマンド引数、データを検証する。
-
-## データ
-
-- 設定や軽量な構成情報はTauri Storeに保存する。
-- エンティティ、履歴、検索対象、関連データ、増加するデータはSQLiteに保存する。
-- アプリに実際のテーブルを追加する際は、スキーマの初期化と移行を専用モジュールに分離する。
-- データ移行でユーザーデータを黙って削除しない。
-
-## 画面と依存関係
-
-- 控えめな見た目とデスクトップでの使いやすさを優先する。
-- 画面をカードで埋め尽くさず、操作対象を分かりやすく整理する。
-- 既定でOSのダークモード設定に従う。
-- 依頼がない限りグラデーション、過剰なアニメーション、巨大な見出し、宣伝ページ風の表現を避ける。
-- 主要な操作を画面に表示し、ブラウザのブックマークやURL入力を不要にする。
-- デスクトップ機能は公式Tauriプラグインを優先する。
-- 既存のAPIで実現できる場合は依存関係を増やさない。
-- ReactとRustの責務を分け、理由なく同じ状態を二重管理しない。
-
-## 作業完了前の確認
-
-1. `pnpm typecheck`と`pnpm test`を実行する。
-2. 画面変更では`pnpm build:web`を実行する。
-3. Tauri / Rust / 設定 / 権限の変更では、RustとWindowsの配布環境が利用できる場合に`pnpm build`を実行する。
-4. 製品版に新しいHTTPサーバーが導入されていないことを確認する。
-5. `src-tauri/capabilities/default.json`に不要な権限がないか確認する。
-6. セットアップ、コマンド、永続化、配布、構成を変更した場合はREADMEも更新する。
-7. 実行できなかった検証は、未検証として明示する。
-
-## このひな形から新しいアプリを作る
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm rename-app -- --name "マイツール" --identifier "dev.example.mytool"
-pnpm desktop
-```
-
-初期画面を依頼された製品の画面に置き換える。ユーザーが変更を求めない限り、上記の構成と安全性を維持する。
+- 構成制約: 製品版に localhost HTTP サーバーを持ち込まない（明示依頼なく Electron / Next.js / Express 等を導入しない）。軽量設定は Tauri Store、構造化データは SQLite（スキーマ初期化・移行は専用モジュール分離、ユーザーデータを黙って削除しない）。閉じるボタンは既定でトレイ格納。
+- 安全性: `src-tauri/capabilities/default.json` の権限は最小限（シェル実行・クリップボード読み取りは既定無効、外部 URL は Opener 使用、任意のシェル文字列実行禁止）。秘密情報をフロントエンド・Vite 環境変数・localStorage に置かない。
+- 検証コマンド: `pnpm typecheck` / `pnpm test`、画面変更は `pnpm build:web`、Tauri/Rust/権限変更は可能なら `pnpm build`。
+- 派生アプリ作成: `pnpm install --frozen-lockfile` → `pnpm rename-app -- --name "名前" --identifier "dev.example.id"` → `pnpm desktop`。
